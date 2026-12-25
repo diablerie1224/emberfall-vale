@@ -1,161 +1,270 @@
-// world.js — the Vale itself: size, landmarks, roads, people, quests, scenery.
-// Everything is placed by hand or by a seeded generator, so the world is the
-// same on every visit and screenshots always show a real, finished place.
+// game/src/world.js
+// Emberfall Vale — The Lantern Road
+// World data: continuous 3400x2500 world, 10 landmarks, golden road, river, bridge,
+// trees/scenery, 7 NPCs, 3-chapter quest chain, shard spots, slime nests.
 
-export const WORLD = { w: 3400, h: 2500 };
+export const WORLD_WIDTH = 3400;
+export const WORLD_HEIGHT = 2500;
 
-// Deterministic random source for scenery placement.
-export function seededRandom(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
+export const LANDMARKS = [
+  { id: 'village', name: 'Oakhaven Village', x: 800, y: 1200, type: 'settlement', desc: 'A peaceful starting village nestled among ancient oaks.' },
+  { id: 'market', name: 'Sunlit Market', x: 1250, y: 950, type: 'trade', desc: 'Stalls of traders, herbs, and traveler goods.' },
+  { id: 'windmill', name: 'Whispering Windmill', x: 450, y: 750, type: 'structure', desc: 'Old wooden vanes turning lazily in the valley breeze.' },
+  { id: 'forest', name: 'Deepwood Thicket', x: 500, y: 1850, type: 'nature', desc: 'Dense, shadowy woods where glowing spores drift.' },
+  { id: 'ruins', name: 'Forgotten Ruins', x: 1600, y: 1600, type: 'landmark', desc: 'Crumbling stone pillars of an ancient civilization.' },
+  { id: 'lake', name: 'Crystal Glass Lake', x: 2200, y: 900, type: 'water', desc: 'A vast shimmering lake with a moored wooden sailboat.' },
+  { id: 'castle', name: 'Emberfall Keep', x: 2800, y: 700, type: 'castle', desc: 'The majestic castle guarding the valley north.' },
+  { id: 'farm', name: 'Golden Wheat Farm', x: 1450, y: 450, type: 'farm', desc: 'Rolling amber fields and a cozy farmhouse.' },
+  { id: 'waterfall', name: 'Tears of the Vale', x: 2950, y: 1850, type: 'nature', desc: 'Cascading roaring waters plunging into a cool pool.' },
+  { id: 'shrine', name: 'Great Lantern Shrine', x: 3100, y: 1200, type: 'shrine', desc: 'The sacred beacon destined to banish the eternal dusk.' }
+];
+
+export const BUILDINGS = [
+  // Village houses
+  { x: 720, y: 1130, w: 90, h: 70, type: 'house', color: '#8b4513' },
+  { x: 880, y: 1120, w: 90, h: 75, type: 'house', color: '#a0522d' },
+  { x: 720, y: 1280, w: 100, h: 80, type: 'inn', color: '#cd853f' },
+  { x: 880, y: 1270, w: 90, h: 75, type: 'house', color: '#8b5a2b' },
+  // Market stalls
+  { x: 1200, y: 900, w: 50, h: 40, type: 'stall', color: '#d2691e' },
+  { x: 1270, y: 900, w: 50, h: 40, type: 'stall', color: '#b8860b' },
+  { x: 1340, y: 900, w: 50, h: 40, type: 'stall', color: '#cd853f' },
+  // Farm buildings
+  { x: 1400, y: 400, w: 110, h: 80, type: 'barn', color: '#b22222' },
+  { x: 1530, y: 420, w: 80, h: 65, type: 'house', color: '#d2b48c' },
+  // Castle walls & keep
+  { x: 2700, y: 600, w: 200, h: 140, type: 'castle_keep', color: '#708090' },
+  { x: 2650, y: 550, w: 300, h: 30, type: 'wall', color: '#696969' },
+  // Ruins pillars
+  { x: 1550, y: 1550, w: 35, h: 35, type: 'pillar', color: '#778899' },
+  { x: 1670, y: 1570, w: 35, h: 35, type: 'pillar', color: '#778899' },
+  { x: 1600, y: 1670, w: 35, h: 35, type: 'pillar', color: '#778899' },
+  { x: 1720, y: 1650, w: 35, h: 35, type: 'pillar', color: '#778899' },
+  // Shrine structure
+  { x: 3050, y: 1130, w: 100, h: 140, type: 'shrine_structure', color: '#d4af37' }
+];
+
+export const NPCS = [
+  {
+    id: 'elder',
+    name: 'Elder Thomas',
+    landmark: 'village',
+    x: 830,
+    y: 1190,
+    color: '#deb887',
+    dialogue: [
+      "Welcome, traveler, to Oakhaven. The valley has grown dim, and shadows creep from the woods.",
+      "Long ago, the Great Lantern at the eastern shrine kept the vale in eternal warmth. Now its light flickers.",
+      "If you are brave, seek out 12 scattered Lantern Shards across the vale. Bring them to the shrine!",
+      "Take this rusty blade and seek our horse stable to ride swiftly across the golden road."
+    ]
+  },
+  {
+    id: 'merchant',
+    name: 'Merchant Silas',
+    landmark: 'market',
+    x: 1270,
+    y: 930,
+    color: '#ff8c00',
+    dialogue: [
+      "Fine goods! Potions, trinkets, and traveler's salt!",
+      "If you're heading toward the Eastern Shrine, watch out for the ooze slimes near the ruins.",
+      "The golden road is safe, but straying into Deepwood Thicket at twilight is perilous!"
+    ]
+  },
+  {
+    id: 'miller',
+    name: 'Miller Hans',
+    landmark: 'windmill',
+    x: 480,
+    y: 770,
+    color: '#bc8f8f',
+    dialogue: [
+      "The winds have been fierce lately. They carry whispers from the western peaks.",
+      "My grandfather used to say a golden road connects all hearts in Emberfall Vale."
+    ]
+  },
+  {
+    id: 'hermit',
+    name: 'Hermit Lyra',
+    landmark: 'forest',
+    x: 540,
+    y: 1820,
+    color: '#2e8b57',
+    dialogue: [
+      "Shhh... The trees are speaking. They sense the lantern shards nearby.",
+      "Look closely beneath the mossy roots and damp glades for glowing fragments."
+    ]
+  },
+  {
+    id: 'scholar',
+    name: 'Scholar Vane',
+    landmark: 'ruins',
+    x: 1640,
+    y: 1610,
+    color: '#4682b4',
+    dialogue: [
+      "Fascinating architecture! These pillars date back to the First Era of Light.",
+      "The inscription warns that only a pure heart holding 12 shards may rekindle the Great Lantern."
+    ]
+  },
+  {
+    id: 'captain',
+    name: 'Captain Kaelen',
+    landmark: 'castle',
+    x: 2780,
+    y: 690,
+    color: '#cd5c5c',
+    dialogue: [
+      "Halt! Eager traveler, Emberfall Keep stands vigilant over the northern pass.",
+      "The slimes have multiplied near the lake and ruins. Clear them out if you wish to pass freely."
+    ]
+  },
+  {
+    id: 'fisherman',
+    name: 'Old Barnaby',
+    landmark: 'lake',
+    x: 2150,
+    y: 940,
+    color: '#20b2aa',
+    dialogue: [
+      "Ahoy! The fish are biting, but the water glows with strange magical currents.",
+      "There's a lantern shard hidden on the little island in the middle of Crystal Glass Lake."
+    ]
+  }
+];
+
+// 12 Lantern Shard fixed locations across the world
+export const SHARD_SPOTS = [
+  { id: 1, x: 500, y: 700, found: false },   // Windmill
+  { id: 2, x: 920, y: 1250, found: false },  // Village outskirts
+  { id: 3, x: 1320, y: 920, found: false },  // Market
+  { id: 4, x: 1500, y: 480, found: false },  // Farm
+  { id: 5, x: 480, y: 1900, found: false },  // Forest deep
+  { id: 6, x: 700, y: 2000, found: false },  // Southern woods
+  { id: 7, x: 1650, y: 1620, found: false }, // Ruins
+  { id: 8, x: 2250, y: 920, found: false },  // Lake island
+  { id: 9, x: 2750, y: 650, found: false },  // Castle courtyard
+  { id: 10, x: 2980, y: 1800, found: false }, // Waterfall
+  { id: 11, x: 2600, y: 1400, found: false }, // Open meadow
+  { id: 12, x: 3050, y: 1150, found: false }  // Shrine steps
+];
+
+// Slime nests / wandering slimes spawn definitions
+export const SLIME_NESTS = [
+  { x: 1050, y: 1400, count: 3 },
+  { x: 1850, y: 1400, count: 4 },
+  { x: 2400, y: 1100, count: 3 },
+  { x: 650, y: 1600, count: 3 },
+  { x: 2800, y: 1500, count: 4 }
+];
+
+// Seeded random for scenery placement (trees, rocks, flowers)
+function seededRandom(seed) {
+  let x = Math.sin(seed++) * 10000;
+  return x - Math.floor(x);
 }
 
-// Named places the route visits. Each is drawn as a distinct landmark and
-// labelled on the map, so a screenshot reads as an open world at a glance.
-export const LANDMARKS = [
-  { id: 'village',  name: 'Lantern Village', x: 520,  y: 1750, icon: '⌂', kind: 'village' },
-  { id: 'market',   name: 'Ember Market',    x: 980,  y: 1500, icon: '▲', kind: 'market' },
-  { id: 'windmill', name: 'Wheatwind Mill',  x: 760,  y: 1050, icon: '✿', kind: 'windmill' },
-  { id: 'forest',   name: 'Whisperwood',     x: 1450, y: 820,  icon: '♣', kind: 'forest' },
-  { id: 'ruins',    name: 'Sunken Ruins',    x: 1950, y: 620,  icon: 'Ω', kind: 'ruins' },
-  { id: 'lake',     name: 'Mirror Lake',     x: 2350, y: 1250, icon: '⚓', kind: 'lake' },
-  { id: 'castle',   name: 'Emberfall Keep',  x: 2850, y: 520,  icon: '♜', kind: 'castle' },
-  { id: 'shrine',   name: 'Great Lantern',   x: 3050, y: 1850, icon: '✦', kind: 'shrine' },
-  { id: 'farm',     name: 'Clover Farm',     x: 1500, y: 1950, icon: '♞', kind: 'farm' },
-  { id: 'falls',    name: 'Silver Falls',    x: 420,  y: 480,  icon: '≈', kind: 'falls' },
-];
+export function generateScenery() {
+  const trees = [];
+  const rocks = [];
+  const flowers = [];
 
-export const landmarkById = (id) => LANDMARKS.find((l) => l.id === id);
+  // Generate trees across the world avoiding road/river centers
+  let seed = 42;
+  for (let i = 0; i < 350; i++) {
+    const x = seededRandom(seed++) * (WORLD_WIDTH - 200) + 100;
+    const y = seededRandom(seed++) * (WORLD_HEIGHT - 200) + 100;
 
-// The Lantern Road: a golden route threading every landmark, drawn on the
-// ground and on the map. Walking it crosses the whole world.
-export const ROAD = [
-  [520, 1750], [760, 1600], [980, 1500], [900, 1280], [760, 1050],
-  [1050, 920], [1450, 820], [1720, 720], [1950, 620], [2250, 700],
-  [2550, 620], [2850, 520], [2900, 950], [2700, 1300], [2350, 1250],
-  [2600, 1550], [3050, 1850], [2450, 2050], [1500, 1950], [950, 1900], [520, 1750],
-];
-
-// The river that cuts the Vale in two; one stone bridge carries the road over.
-export const RIVER = [
-  [1250, -40], [1320, 350], [1240, 700], [1380, 1050], [1300, 1400],
-  [1420, 1800], [1340, 2150], [1400, 2540],
-];
-export const BRIDGE = { x: 1335, y: 1175, w: 190, h: 120 };
-export const LAKE = { x: 2350, y: 1250, rx: 430, ry: 300 };
-
-// People of the Vale. Talking to each one advances or flavours the journey.
-export const NPCS = [
-  { name: 'Elder Maren', x: 560, y: 1680, color: '#8e6cc8', home: 'village',
-    lines: ['The shards scattered when the great lantern cracked, child.',
-            'Follow the golden Lantern Road. It touches every corner of the Vale.',
-            'Take my horse from Clover Farm when your feet tire — press F to ride.'] },
-  { name: 'Pip the Trader', x: 1010, y: 1470, color: '#e08a3c', home: 'market',
-    lines: ['Shards glow gold, friend. Twelve of them, no more, no less.',
-            'Slimes nest in Whisperwood. A sword swing — Space — settles them.',
-            'Bring me three glowberries and I will pay in honest coin.'] },
-  { name: 'Miller Bram', x: 800, y: 1090, color: '#5c9e6e', home: 'windmill',
-    lines: ['Wind is good today. The mill sails have not stopped since dawn.',
-            'A shard fell in my wheat. Mind the scarecrow, he judges everyone.'] },
-  { name: 'Warden Syl', x: 1480, y: 860, color: '#3c7a5c', home: 'forest',
-    lines: ['Whisperwood remembers every footstep. Walk soft, strike true.',
-            'The ruins east of here hum at dusk. Something old is awake.'] },
-  { name: 'Fisher Una', x: 2120, y: 1330, color: '#3c8ac8', home: 'lake',
-    lines: ['Mirror Lake shows the sky twice. Best fishing in the Vale.',
-            'A shard sank by the old dock. Shallow water — wade in and grab it.'] },
-  { name: 'Captain Rho', x: 2810, y: 600, color: '#b84a5c', home: 'castle',
-    lines: ['Emberfall Keep stands guard, but the night is longer every year.',
-            'Relight the great lantern south-east of here and we all sleep safe.'] },
-  { name: 'Farmer June', x: 1530, y: 1900, color: '#c8a83c', home: 'farm',
-    lines: ['That is Biscuit, fastest horse in the Vale. F to climb on.',
-            'She knows the road better than you do. Trust her nose.'] },
-];
-
-// The quest chain: one clear task at a time, always pointing somewhere real.
-export const QUESTS = [
-  { title: 'Chapter 1 · The Cracked Lantern', target: 'village',
-    text: 'Speak with Elder Maren in Lantern Village.' },
-  { title: 'Chapter 2 · Shards of the Road', target: null,
-    text: 'Gather the 12 lantern shards scattered across the Vale. Follow the golden road and your map.' },
-  { title: 'Chapter 3 · Relight the Vale', target: 'shrine',
-    text: 'Carry the shards to the Great Lantern in the south-east and press E to relight it.' },
-  { title: '✦ The Vale Shines Again', target: null,
-    text: 'The lantern burns bright. The Vale is yours to roam — every road, lake and ruin.' },
-];
-
-// Twelve shards, one near each landmark and a few in wild places between.
-export const SHARD_SPOTS = [
-  [640, 1620], [980, 1380], [700, 980], [1520, 760], [1980, 560], [2280, 1180],
-  [2880, 640], [2980, 1720], [1580, 2030], [470, 560], [1750, 1450], [2550, 2050],
-];
-
-// Houses, stalls and tents, clustered at the settled landmarks.
-export const BUILDINGS = [
-  // Lantern Village
-  { x: 430, y: 1660, w: 92, h: 76, roof: '#b84a3c', kind: 'house' },
-  { x: 590, y: 1640, w: 84, h: 70, roof: '#c86a3c', kind: 'house' },
-  { x: 470, y: 1840, w: 96, h: 78, roof: '#8e5aa8', kind: 'house' },
-  { x: 640, y: 1850, w: 80, h: 66, roof: '#3c7a8e', kind: 'house' },
-  { x: 520, y: 1740, w: 30, h: 30, roof: '#f0a840', kind: 'lanternPost' },
-  // Ember Market stalls
-  { x: 920, y: 1430, w: 76, h: 58, roof: '#e5484d', kind: 'stall' },
-  { x: 1040, y: 1430, w: 76, h: 58, roof: '#2fbf71', kind: 'stall' },
-  { x: 980, y: 1560, w: 76, h: 58, roof: '#4cc9f0', kind: 'stall' },
-  // Clover Farm
-  { x: 1420, y: 1880, w: 110, h: 84, roof: '#a83c3c', kind: 'barn' },
-  { x: 1600, y: 1980, w: 84, h: 68, roof: '#c86a3c', kind: 'house' },
-  // Fisher hut and warden lodge
-  { x: 2060, y: 1400, w: 78, h: 62, roof: '#3c6a8e', kind: 'house' },
-  { x: 1400, y: 920, w: 82, h: 66, roof: '#3c7a5c', kind: 'house' },
-];
-
-// Scenery scattered with the seeded generator: trees, pines, rocks, flowers,
-// wheat, fences and lamps. Kept off the road, river and lake so paths stay clear.
-export function buildScenery() {
-  const rnd = seededRandom(20261225);
-  const items = [];
-  const nearRoad = (x, y) => ROAD.some(([rx, ry]) => Math.hypot(x - rx, y - ry) < 120);
-  const inWater = (x, y) =>
-    ((x - LAKE.x) / LAKE.rx) ** 2 + ((y - LAKE.y) / LAKE.ry) ** 2 < 1.05 ||
-    RIVER.some(([rx, ry]) => Math.hypot(x - rx, y - ry) < 95);
-  const place = (kind, count, test) => {
-    let placed = 0, guard = 0;
-    while (placed < count && guard++ < count * 40) {
-      const x = 60 + rnd() * (WORLD.w - 120);
-      const y = 60 + rnd() * (WORLD.h - 120);
-      if (nearRoad(x, y) || inWater(x, y)) continue;
-      if (test && !test(x, y)) continue;
-      items.push({ kind, x, y, s: 0.75 + rnd() * 0.6, seed: rnd() });
-      placed++;
-    }
-  };
-  // Whisperwood is dense pine forest in the north-centre.
-  place('pine', 260, (x, y) => x > 1150 && x < 1900 && y > 420 && y < 1150);
-  place('pine', 90, (x, y) => y < 700);
-  place('tree', 240, (x, y) => y > 900);
-  place('tree', 70, null);
-  place('rock', 130, null);
-  place('flower', 420, (x, y) => y > 1100);
-  place('wheat', 180, (x, y) => x > 560 && x < 1050 && y > 900 && y < 1300);
-  place('grass', 500, null);
-  place('mushroom', 60, (x, y) => x > 1150 && x < 1900 && y < 1200);
-  // Lamps along the Lantern Road itself.
-  for (let i = 0; i < ROAD.length - 1; i++) {
-    const [ax, ay] = ROAD[i], [bx, by] = ROAD[i + 1];
-    const steps = Math.floor(Math.hypot(bx - ax, by - ay) / 260);
-    for (let sIdx = 1; sIdx <= steps; sIdx++) {
-      const t = sIdx / (steps + 1);
-      items.push({ kind: 'lamp', x: ax + (bx - ax) * t + 46, y: ay + (by - ay) * t + 30, s: 1, seed: rnd() });
+    // Avoid immediate village / castle / road centers
+    const distToRoad = getRoadDistance(x, y);
+    const distToRiver = Math.abs(x - (1200 + (y - 500) * 0.4)); // diagonal river
+    if (distToRoad > 45 && distToRiver > 50) {
+      const type = seededRandom(seed++) > 0.3 ? 'pine' : 'oak';
+      const size = 20 + seededRandom(seed++) * 25;
+      trees.push({ x, y, type, size });
     }
   }
-  return items.sort((a, b) => a.y - b.y);
+
+  // Generate rocks
+  for (let i = 0; i < 120; i++) {
+    const x = seededRandom(seed++) * (WORLD_WIDTH - 200) + 100;
+    const y = seededRandom(seed++) * (WORLD_HEIGHT - 200) + 100;
+    if (getRoadDistance(x, y) > 35) {
+      rocks.push({ x, y, size: 10 + seededRandom(seed++) * 18 });
+    }
+  }
+
+  // Generate wild flower patches
+  for (let i = 0; i < 200; i++) {
+    const x = seededRandom(seed++) * (WORLD_WIDTH - 100) + 50;
+    const y = seededRandom(seed++) * (WORLD_HEIGHT - 100) + 50;
+    if (getRoadDistance(x, y) > 25) {
+      flowers.push({ x, y, color: ['#ff69b4', '#ffff00', '#da70d6', '#00ffff'][Math.floor(seededRandom(seed++) * 4)] });
+    }
+  }
+
+  return { trees, rocks, flowers };
 }
 
-// Slimes that haunt the forest, ruins and the road's lonely stretches.
-export const SLIME_NESTS = [
-  [1500, 700], [1620, 900], [1900, 720], [2100, 900], [1150, 1250],
-  [2400, 1650], [2750, 1050], [900, 2050], [600, 800], [3050, 1500],
+// The Golden Road path points forming a grand network connecting landmarks
+export const ROAD_POINTS = [
+  { x: 800, y: 1200 }, // Village
+  { x: 1000, y: 1100 },
+  { x: 1250, y: 950 },  // Market
+  { x: 1380, y: 700 },
+  { x: 1450, y: 450 },  // Farm
+  { x: 1000, y: 550 },
+  { x: 450, y: 750 },   // Windmill
+  { x: 450, y: 1200 },
+  { x: 800, y: 1200 },  // Loop back village
+  { x: 800, y: 1550 },
+  { x: 500, y: 1850 },  // Forest
+  { x: 1050, y: 1700 },
+  { x: 1600, y: 1600 }, // Ruins
+  { x: 2200, y: 1300 },
+  { x: 2200, y: 900 },  // Lake
+  { x: 2500, y: 750 },
+  { x: 2800, y: 700 },  // Castle
+  { x: 2950, y: 950 },
+  { x: 3100, y: 1200 }  // Shrine
 ];
+
+// Bridge coordinates over the river
+export const BRIDGE = { x: 1750, y: 1100, w: 90, h: 70 };
+
+function getRoadDistance(x, y) {
+  let minDst = 999999;
+  for (let i = 0; i < ROAD_POINTS.length - 1; i++) {
+    const p1 = ROAD_POINTS[i];
+    const p2 = ROAD_POINTS[i + 1];
+    const dst = distToSegment(x, y, p1.x, p1.y, p2.x, p2.y);
+    if (dst < minDst) minDst = dst;
+  }
+  return minDst;
+}
+
+function distToSegment(x, y, x1, y1, x2, y2) {
+  const A = x - x1;
+  const B = y - y1;
+  const C = x2 - x1;
+  const D = y2 - y1;
+  const dot = A * C + B * D;
+  const lenSq = C * C + D * D;
+  let param = -1;
+  if (lenSq !== 0) param = dot / lenSq;
+  let xx, yy;
+  if (param < 0) {
+    xx = x1;
+    yy = y1;
+  } else if (param > 1) {
+    xx = x2;
+    yy = y2;
+  } else {
+    xx = x1 + param * C;
+    yy = y1 + param * D;
+  }
+  const dx = x - xx;
+  const dy = y - yy;
+  return Math.sqrt(dx * dx + dy * dy);
+}

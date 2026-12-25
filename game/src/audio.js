@@ -1,65 +1,141 @@
-// audio.js — tiny WebAudio synth: footsteps, chimes, sword, fanfare, and a
-// soft wandering melody. No audio files, so the game stays fully offline.
+// game/src/audio.js
+// WebAudio synthesized sound effects and gentle ambient music loop. No audio files.
 
-let ctx = null;
-let musicTimer = null;
+let audioCtx = null;
+let musicInterval = null;
+let musicPlaying = false;
 
-export function initAudio() {
-  if (ctx) return;
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) {
+      audioCtx = new AudioContext();
+    }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+export function playSound(type) {
   try {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    startMusic();
-  } catch { ctx = null; }
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    if (type === 'step') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(120, now);
+      osc.frequency.exponentialRampToValueAtTime(40, now + 0.08);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    } else if (type === 'swing') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.exponentialRampToValueAtTime(150, now + 0.15);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } else if (type === 'hit') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(50, now + 0.2);
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    } else if (type === 'pickup') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(400, now);
+      osc.frequency.exponentialRampToValueAtTime(800, now + 0.25);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } else if (type === 'quest') {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+        gain.gain.setValueAtTime(0.2, now + idx * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.1);
+        osc.stop(now + idx * 0.1 + 0.2);
+      });
+    } else if (type === 'neigh') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(600, now);
+      osc.frequency.exponentialRampToValueAtTime(300, now + 0.4);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.4);
+    }
+  } catch (e) {
+    // Audio context restricted before user gesture
+  }
 }
 
-function tone(freq, dur, type = 'sine', gain = 0.08, when = 0, slideTo = null) {
-  if (!ctx) return;
-  const t = ctx.currentTime + when;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, t);
-  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-  g.gain.setValueAtTime(gain, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(g).connect(ctx.destination);
-  osc.start(t);
-  osc.stop(t + dur + 0.02);
-}
+export function startMusic() {
+  if (musicPlaying) return;
+  musicPlaying = true;
+  initAudio();
 
-export const sfx = {
-  step() { tone(140 + Math.random() * 40, 0.07, 'triangle', 0.015); },
-  hoof() { tone(95, 0.08, 'triangle', 0.03); tone(80, 0.08, 'triangle', 0.025, 0.09); },
-  swing() { tone(720, 0.14, 'sawtooth', 0.02, 0, 180); },
-  hit() { tone(220, 0.12, 'square', 0.05, 0, 90); },
-  hurt() { tone(160, 0.2, 'square', 0.06, 0, 70); },
-  shard() { [880, 1174, 1568].forEach((f, i) => tone(f, 0.35, 'sine', 0.07, i * 0.09)); },
-  coin() { tone(1320, 0.1, 'square', 0.03); tone(1760, 0.22, 'square', 0.03, 0.07); },
-  talk() { tone(520, 0.09, 'sine', 0.04); tone(660, 0.12, 'sine', 0.04, 0.08); },
-  quest() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.4, 'triangle', 0.07, i * 0.12)); },
-  fanfare() {
-    [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, 0.55, 'triangle', 0.09, i * 0.16));
-  },
-  splash() { tone(300, 0.18, 'sine', 0.03, 0, 120); },
-};
+  const chordProgression = [
+    [261.63, 329.63, 392.00], // C major
+    [220.00, 261.63, 329.63], // A minor
+    [174.61, 220.00, 261.63], // F major
+    [196.00, 246.94, 293.66]  // G major
+  ];
 
-// A slow pentatonic wander, quiet enough to explore to.
-function startMusic() {
-  const scale = [262, 294, 330, 392, 440, 523, 587];
-  let step = 0;
-  const play = () => {
-    if (!ctx) return;
-    const base = scale[Math.floor(Math.random() * scale.length)];
-    tone(base, 1.6, 'sine', 0.022);
-    if (step % 2 === 0) tone(base / 2, 2.4, 'triangle', 0.018);
-    if (Math.random() < 0.4) tone(scale[Math.floor(Math.random() * scale.length)] * 2, 1.1, 'sine', 0.012, 0.5);
-    step++;
-    musicTimer = setTimeout(play, 1900 + Math.random() * 900);
-  };
-  play();
-}
+  let chordIdx = 0;
 
-export function stopMusic() {
-  if (musicTimer) clearTimeout(musicTimer);
-  musicTimer = null;
+  musicInterval = setInterval(() => {
+    try {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const chord = chordProgression[chordIdx % chordProgression.length];
+      chordIdx++;
+
+      chord.forEach(freq => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 2.5);
+      });
+    } catch (e) {}
+  }, 3000);
 }
