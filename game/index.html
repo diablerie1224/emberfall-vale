@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Vale — The Lantern Road</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #10182b; font-family: Georgia, 'Times New Roman', serif; overflow: hidden; }
+  #wrap { position: relative; width: 100vw; height: 100vh; }
+  canvas#game { display: block; width: 100%; height: 100%; }
+  .panel { position: absolute; background: rgba(16, 22, 40, .82); border: 1px solid rgba(240, 200, 120, .55);
+           border-radius: 12px; color: #f5e9cf; padding: 10px 14px; backdrop-filter: blur(3px); }
+  #questPanel { top: 14px; left: 14px; max-width: 330px; }
+  #questPanel h1 { font-size: 19px; letter-spacing: .04em; color: #ffd98a; }
+  #questPanel .sub { font-size: 12px; color: #c9d4ea; margin: 2px 0 8px; font-style: italic; }
+  #questTitle { font-size: 15px; font-weight: bold; color: #fff3d6; }
+  #questText { font-size: 13px; line-height: 1.45; color: #e8dfc8; margin-top: 3px; }
+  #questDist { font-size: 12px; color: #9fd8ff; margin-top: 5px; }
+  #bars { top: 14px; right: 14px; width: 230px; }
+  .barRow { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 4px 0; }
+  .barRow span { width: 52px; color: #c9d4ea; }
+  .bar { flex: 1; height: 11px; background: rgba(255,255,255,.14); border-radius: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 6px; transition: width .18s; }
+  #hpFill { background: linear-gradient(90deg, #e5484d, #ff8a5c); }
+  #stFill { background: linear-gradient(90deg, #2fbf71, #b7e26b); }
+  #xpFill { background: linear-gradient(90deg, #7c5cff, #4cc9f0); }
+  #coins { font-size: 13px; color: #ffd98a; margin-top: 5px; }
+  #minimapBox { right: 14px; bottom: 14px; padding: 8px; text-align: center; }
+  #minimapBox .cap { font-size: 11px; color: #c9d4ea; margin-top: 4px; letter-spacing: .08em; }
+  #controls { left: 14px; bottom: 14px; font-size: 12.5px; line-height: 1.55; color: #e8dfc8; }
+  #controls b { color: #ffd98a; font-family: ui-monospace, monospace; font-size: 12px;
+                background: rgba(255,255,255,.1); border-radius: 4px; padding: 0 5px; }
+  #toast { left: 50%; bottom: 92px; transform: translateX(-50%); font-size: 16px; text-align: center;
+           opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 640px; }
+  #dialog { left: 50%; bottom: 26px; transform: translateX(-50%); width: min(680px, 92vw); display: none; }
+  #dialogName { color: #ffd98a; font-weight: bold; font-size: 15px; }
+  #dialogText { font-size: 15px; line-height: 1.5; margin-top: 3px; }
+  #dialogHint { font-size: 11px; color: #9fb2d8; margin-top: 6px; }
+  #title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+           justify-content: center; background: radial-gradient(ellipse at 50% 38%, rgba(20,28,54,.25), rgba(8,12,26,.78));
+           color: #f5e9cf; text-align: center; z-index: 5; }
+  #title h1 { font-size: clamp(40px, 7vw, 76px); letter-spacing: .06em; color: #ffe3a3;
+              text-shadow: 0 3px 24px rgba(255,170,60,.45), 0 2px 0 #7a4a12; }
+  #title h2 { font-size: clamp(16px, 2.4vw, 24px); font-style: italic; color: #cfe0ff; margin: 6px 0 18px; font-weight: normal; }
+  #title p { max-width: 620px; font-size: 15.5px; line-height: 1.6; color: #efe6cf; padding: 0 18px; }
+  #startBtn { margin-top: 24px; font-family: inherit; font-size: 19px; padding: 12px 38px; cursor: pointer;
+              color: #2a1a05; background: linear-gradient(180deg, #ffd98a, #f0a840); border: 2px solid #fff0c8;
+              border-radius: 999px; box-shadow: 0 6px 24px rgba(240,168,64,.45); }
+  #startBtn:hover { filter: brightness(1.08); }
+  #title .keys { margin-top: 16px; font-size: 13px; color: #b9c8e8; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <div class="panel" id="questPanel">
+    <h1>✦ Emberfall Vale</h1>
+    <div class="sub">The Lantern Road · an open-world adventure</div>
+    <div id="questTitle">Quest</div>
+    <div id="questText"></div>
+    <div id="questDist"></div>
+  </div>
+
+  <div class="panel" id="bars">
+    <div class="barRow"><span>Health</span><div class="bar"><i id="hpFill"></i></div></div>
+    <div class="barRow"><span>Stamina</span><div class="bar"><i id="stFill"></i></div></div>
+    <div class="barRow"><span>Level <b id="lvl">1</b></span><div class="bar"><i id="xpFill"></i></div></div>
+    <div id="coins">● 0 &nbsp; ✦ shards 0/12 &nbsp; <span id="clock">08:00</span></div>
+  </div>
+
+  <div class="panel" id="minimapBox">
+    <canvas id="minimap" width="196" height="147"></canvas>
+    <div class="cap">VALE MAP · M = BIG MAP</div>
+  </div>
+
+  <div class="panel" id="controls">
+    <b>WASD</b> walk &nbsp;<b>Shift</b> sprint &nbsp;<b>E</b> talk / use<br>
+    <b>F</b> ride horse &nbsp;<b>Space</b>/click sword &nbsp;<b>M</b> map
+  </div>
+
+  <div class="panel" id="toast"></div>
+  <div class="panel" id="dialog">
+    <div id="dialogName"></div>
+    <div id="dialogText"></div>
+    <div id="dialogHint">Press E to continue</div>
+  </div>
+
+  <div id="title">
+    <h1>EMBERFALL VALE</h1>
+    <h2>— The Lantern Road —</h2>
+    <p>The twelve lantern shards of the Vale have scattered across meadow, forest, lake and ruin.
+       Cross the whole valley on foot or by horse, follow the golden route, help its people,
+       and relight the great lantern before the long night.</p>
+    <button id="startBtn">▶ Begin the journey</button>
+    <div class="keys">WASD walk · Shift sprint · E talk · F ride · Space sword · M map · click to mark a route</div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
