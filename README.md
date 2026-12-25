@@ -6,8 +6,11 @@
 
 Entry for the make.fun bounty [Make the best open world game](https://make.fun/bounty/best-open-world-game-20261224-0000).
 
+## v3 ART EDITION
+**Emberfall Vale — The Lantern Road** has been upgraded to the **v3 Art Edition**, featuring rich storybook painterly visuals, layered meadow terrain with textured grass speckles, flower drifts, detailed timber & stone buildings, animated river and golden road, detailed horse and hero riding animations, glossy slime creatures, glowing lantern shards, atmospheric day/night cycle, polished gold-trim HUD panels, NPC dialogue boxes with portraits, and full interactive world map overlay.
+
 ## Game Overview
-**Emberfall Vale — The Lantern Road** is a rich, complete open-world browser game set in a continuous 3400x2500 world. Explore 10 distinct landmarks joined by a radiant golden road and winding river:
+Explore a continuous 3400x2500 open world with 10 distinct landmarks:
 - **Oakhaven Village** (Starting sanctuary & Elder Thomas)
 - **Sunlit Market** (Merchant Silas & trade stalls)
 - **Whispering Windmill** (Miller Hans & rolling sails)

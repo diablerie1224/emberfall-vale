@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Emberfall Vale — The Lantern Road</title>
+  <title>Emberfall Vale — The Lantern Road (v3 Art Edition)</title>
   <style>
     body, html {
       margin: 0;
@@ -11,8 +11,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #111;
-      font-family: sans-serif;
+      background-color: #0b140f;
+      font-family: 'Georgia', serif;
       user-select: none;
     }
     #gameCanvas {
@@ -26,7 +26,7 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: radial-gradient(circle, rgba(20,30,20,0.95) 0%, rgba(5,10,5,0.98) 100%);
+      background: radial-gradient(circle, rgba(15,25,18,0.92) 0%, rgba(5,10,8,0.98) 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -34,42 +34,52 @@
       z-index: 100;
       color: #fff;
       text-align: center;
-      padding: 20px;
+      padding: 30px;
+    }
+    .title-card {
+      background: rgba(10, 15, 12, 0.85);
+      border: 3px solid #d4af37;
+      padding: 40px 60px;
+      border-radius: 12px;
+      box-shadow: 0 0 40px rgba(212,175,55,0.3);
+      max-width: 700px;
     }
     #titleOverlay h1 {
-      font-size: 48px;
+      font-size: 52px;
       color: #ffd700;
-      margin-bottom: 10px;
-      text-shadow: 0 0 20px rgba(255,215,0,0.6);
+      margin: 0 0 10px 0;
+      text-shadow: 0 0 25px rgba(255,215,0,0.7);
+      letter-spacing: 2px;
     }
     #titleOverlay h2 {
       font-size: 22px;
-      color: #ddd;
-      margin-bottom: 30px;
+      color: #e6c687;
+      margin: 0 0 25px 0;
       font-style: italic;
     }
     #titleOverlay p {
       font-size: 16px;
-      color: #bbb;
-      max-width: 600px;
-      line-height: 1.5;
-      margin-bottom: 30px;
+      color: #dcdcdc;
+      line-height: 1.6;
+      margin-bottom: 35px;
     }
     .btn {
-      background: #d4af37;
-      color: #111;
-      border: none;
-      padding: 14px 36px;
+      background: linear-gradient(to bottom, #f3e5ab, #d4af37);
+      color: #1a1a1a;
+      border: 2px solid #fff;
+      padding: 16px 42px;
       font-size: 18px;
       font-weight: bold;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 15px rgba(212,175,55,0.4);
+      box-shadow: 0 6px 20px rgba(212,175,55,0.5);
       transition: transform 0.2s, background 0.2s;
+      font-family: 'Georgia', serif;
+      letter-spacing: 1px;
     }
     .btn:hover {
-      background: #ffd700;
-      transform: scale(1.05);
+      background: linear-gradient(to bottom, #fff, #ffd700);
+      transform: scale(1.06);
     }
   </style>
 </head>
@@ -77,13 +87,15 @@
   <canvas id="gameCanvas"></canvas>
 
   <div id="titleOverlay">
-    <h1>Emberfall Vale</h1>
-    <h2>The Lantern Road</h2>
-    <p>
-      An eternal dusk has settled over the vale. Shadows creep from the Deepwood Thicket and slimes roam the golden roads.
-      Seek out Elder Thomas in Oakhaven, collect 12 scattered Lantern Shards, mount your horse, and rekindle the Great Lantern Shrine to save the realm.
-    </p>
-    <button class="btn" onclick="document.getElementById('titleOverlay').style.display='none'; window.dispatchEvent(new KeyboardEvent('keydown', {code:'Space'}));">ENTER THE VALE</button>
+    <div class="title-card">
+      <h1>EMBERFALL VALE</h1>
+      <h2>The Lantern Road — v3 Art Edition</h2>
+      <p>
+        An eternal dusk has settled over the vale. Shadows creep from the Deepwood Thicket and slimes roam the golden roads.
+        Seek out Elder Thomas in Oakhaven, collect 12 scattered Lantern Shards, mount your horse, and rekindle the Great Lantern Shrine to save the realm.
+      </p>
+      <button class="btn" onclick="document.getElementById('titleOverlay').style.display='none'; window.dispatchEvent(new KeyboardEvent('keydown', {code:'Space'}));">ENTER THE VALE</button>
+    </div>
   </div>
 
   <script type="module" src="src/main.js"></script>

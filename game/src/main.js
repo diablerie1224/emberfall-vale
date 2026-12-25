@@ -1,3 +1,4 @@
+import { ART_KEY } from './art.js';
 // game/src/main.js
 // Emberfall Vale — The Lantern Road
 // Game logic: WASD/arrows movement, camera follow, sprint, horse riding (F),
